@@ -1,6 +1,3 @@
-# Nested git repo (standalone project)
-todo-api/
-
 # Rust build artifacts
 **/target/
 
