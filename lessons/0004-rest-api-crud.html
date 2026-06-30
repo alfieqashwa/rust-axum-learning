@@ -5,20 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lesson 0004 — REST API CRUD Todo</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
   :root {
-    --bg:#0d1117; --surface:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#f78166; --accent2:#79c0ff; --green:#3fb950; --yellow:#d29922; --red:#f85149; --purple:#bc8cff;
+    --bg:#0d1117; --surface:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#f78166; --accent2:#58a6ff; --green:#3fb950; --yellow:#d29922; --red:#f85149; --purple:#bc8cff;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:2rem; max-width:860px; margin:0 auto; }
+  body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:2rem; max-width:860px; margin:0 auto; }
   h1 { font-size:2.2rem; margin-bottom:.5rem; color:var(--accent); }
   h2 { font-size:1.5rem; margin:2.5rem 0 1rem; color:var(--accent2); border-bottom:1px solid var(--border); padding-bottom:.4rem; }
   h3 { font-size:1.15rem; margin:1.5rem 0 .6rem; color:var(--text); }
   p { margin:.8rem 0; }
   a { color:var(--accent2); text-decoration:none; }
   a:hover { text-decoration:underline; }
-  code { font-family:'JetBrains Mono','Fira Code',monospace; background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:.15em .4em; font-size:.9em; color:#dea584; }
+  code { font-family:'JetBrains Mono','Fira Code',monospace; background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:.15em .4em; font-size:.9em; color:var(--purple); }
   pre { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.2rem; overflow-x:auto; margin:1rem 0; font-size:.875rem; line-height:1.6; }
   pre code { background:none; border:none; padding:0; color:var(--text); }
+
+  .keyword { color:var(--purple); font-weight:500; }
+  .type { color:var(--accent2); font-weight:500; }
+  .string { color:var(--green); }
+  .number { color:var(--yellow); }
+  .comment { color:var(--muted); font-style:italic; }
+  .function { color:var(--accent); font-weight:500; }
+  .macro { color:var(--red); font-weight:500; }
+  .attribute { color:var(--yellow); }
+
   .analogy { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--yellow); border-radius:8px; padding:1rem 1.3rem; margin:1.2rem 0; }
   .analogy::before { content:"💡 Analogi"; display:block; font-weight:700; color:var(--yellow); margin-bottom:.5rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; }
   .step { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--green); border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
@@ -34,12 +46,6 @@
   .tag-struct { background:rgba(88,166,255,0.15); color:var(--accent2); }
   .tag-enum { background:rgba(188,140,255,0.15); color:var(--purple); }
   .tag-http { background:rgba(63,185,80,0.15); color:var(--green); }
-  .keyword { color: var(--purple); }
-  .type { color: var(--accent2); }
-  .string { color: var(--green); }
-  .number { color: var(--yellow); }
-  .comment { color: var(--muted); font-style: italic; }
-  .function { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -70,98 +76,105 @@
 <div class="step">
   <span class="step-num">1</span>
   <span class="step-title">Buat project baru</span>
-  <pre><code>cd ~/Code/personal/MY-LEARNING-CURVE/rust-axum-learning
-cargo new lesson-0004-rest-api-crud
-cd lesson-0004-rest-api-crud</code></pre>
+  <pre><code><span class="comment">// Terminal</span>
+<span class="function">cd</span> ~/Code/personal/MY-LEARNING-CURVE/rust-axum-learning
+<span class="function">cargo</span> <span class="keyword">new</span> <span class="function">lesson-0004-rest-api-crud</span>
+<span class="function">cd</span> <span class="function">lesson-0004-rest-api-crud</span></code></pre>
 </div>
 
 <div class="step">
   <span class="step-num">2</span>
   <span class="step-title">Update Cargo.toml</span>
-  <pre><code>[package]
-name = "lesson-0004-rest-api-crud"
-version = "0.1.0"
-edition = "2021"
+  <pre><code><span class="comment">[package]</span>
+<span class="type">name</span> = <span class="string">"lesson-0004-rest-api-crud"</span>
+<span class="type">version</span> = <span class="string">"0.1.0"</span>
+<span class="type">edition</span> = <span class="string">"2021"</span>
 
-[dependencies]
-axum = "0.8"
-tokio = { version = "1", features = ["full"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"</code></pre>
+[<span class="type">dependencies</span>]
+<span class="type">axum</span> = <span class="string">"0.8"</span>
+<span class="type">tokio</span> = { <span class="type">version</span> = <span class="string">"1"</span>, <span class="type">features</span> = [<span class="string">"full"</span>] }
+<span class="type">serde</span> = { <span class="type">version</span> = <span class="string">"1"</span>, <span class="type">features</span> = [<span class="string">"derive"</span>] }
+<span class="type">serde_json</span> = <span class="string">"1"</span></code></pre>
 </div>
 
 <div class="step">
   <span class="step-num">3</span>
   <span class="step-title">Kode lengkap di src/main.rs</span>
-  <pre><code>use axum::{
-    routing::{get, post, put, delete},
-    Router,
-    extract::{Path, State},
-    Json,
+  <pre><code><span class="keyword">use</span> <span class="type">axum</span>::{
+    <span class="type">routing</span>::{<span class="type">get</span>, <span class="type">post</span>, <span class="type">put</span>, <span class="type">delete</span>},
+    <span class="type">Router</span>,
+    <span class="type">extract</span>::{<span class="type">Path</span>, <span class="type">State</span>},
+    <span class="type">Json</span>,
 };
-use serde::{Serialize, Deserialize};
-use std::sync::{Arc, Mutex};
+<span class="keyword">use</span> <span class="type">serde</span>::{<span class="type">Serialize</span>, <span class="type">Deserialize</span>};
+<span class="keyword">use</span> <span class="type">std</span>::<span class="type">sync</span>::{<span class="type">Arc</span>, <span class="type">Mutex</span>};
 
-#[derive(Serialize, Deserialize, Clone)]
-struct Todo {
-    id: u32,
-    title: String,
-    completed: bool,
+<span class="comment">// ==================== STRUCT & ENUM ====================</span>
+
+<span class="attribute">#[derive(Serialize, Deserialize, Clone)]</span>
+<span class="keyword">struct</span> <span class="type">Todo</span> {
+    <span class="type">id</span>: <span class="type">u32</span>,
+    <span class="type">title</span>: <span class="type">String</span>,
+    <span class="type">completed</span>: <span class="type">bool</span>,
 }
 
-type TodoStore = Arc&lt;Mutex&lt;Vec&lt;Todo&gt;&gt;&gt;;
+<span class="keyword">type</span> <span class="type">TodoStore</span> = <span class="type">Arc</span>&lt;<span class="type">Mutex</span>&lt;<span class="type">Vec</span>&lt;<span class="type">Todo</span>&gt;&gt;&gt;;
 
-fn generate_id(todos: &Vec&lt;Todo&gt;) -> u32 {
-    todos.iter().map(|t| t.id).max().unwrap_or(0) + 1
+<span class="keyword">fn</span> <span class="function">generate_id</span>(<span class="type">todos</span>: &<span class="type">Vec</span>&lt;<span class="type">Todo</span>&gt;) -&gt; <span class="type">u32</span> {
+    <span class="type">todos</span>.<span class="function">iter</span>().<span class="function">map</span>(|<span class="type">t</span>| <span class="type">t</span>.<span class="type">id</span>).<span class="function">max</span>().<span class="function">unwrap_or</span>(<span class="number">0</span>) + <span class="number">1</span>
 }
 
-// GET /todos - list all
-async fn list_todos(State(store): State&lt;TodoStore&gt;) -> Json&lt;Vec&lt;Todo&gt;&gt; {
-    Json(store.lock().unwrap().clone())
+<span class="comment">// ==================== HANDLERS ====================</span>
+
+<span class="comment">// GET /todos - list all</span>
+<span class="keyword">async fn</span> <span class="function">list_todos</span>(<span class="type">State</span>(<span class="type">store</span>): <span class="type">State</span>&lt;<span class="type">TodoStore</span>&gt;) -&gt; <span class="type">Json</span>&lt;<span class="type">Vec</span>&lt;<span class="type">Todo</span>&gt;&gt; {
+    <span class="type">Json</span>(<span class="type">store</span>.<span class="function">lock</span>().<span class="function">unwrap</span>().<span class="function">clone</span>())
 }
 
-// POST /todos - create
-async fn create_todo(State(store): State&lt;TodoStore&gt;, Json(mut todo): Json&lt;Todo&gt;) -> Json&lt;Todo&gt; {
-    let mut todos = store.lock().unwrap();
-    todo.id = generate_id(&todos);
-    todo.completed = false;
-    todos.push(todo.clone());
-    Json(todo)
+<span class="comment">// POST /todos - create</span>
+<span class="keyword">async fn</span> <span class="function">create_todo</span>(<span class="type">State</span>(<span class="type">store</span>): <span class="type">State</span>&lt;<span class="type">TodoStore</span>&gt;, <span class="type">Json</span>(<span class="keyword">mut</span> <span class="type">todo</span>): <span class="type">Json</span>&lt;<span class="type">Todo</span>&gt;) -> <span class="type">Json</span>&lt;<span class="type">Todo</span>&gt; {
+    <span class="keyword">let mut</span> <span class="type">todos</span> = <span class="type">store</span>.<span class="function">lock</span>().<span class="function">unwrap</span>();
+    <span class="type">todo</span>.<span class="type">id</span> = <span class="function">generate_id</span>(&<span class="type">todos</span>);
+    <span class="type">todo</span>.<span class="type">completed</span> = <span class="keyword">false</span>;
+    <span class="type">todos</span>.<span class="function">push</span>(<span class="type">todo</span>.<span class="function">clone</span>());
+    <span class="type">Json</span>(<span class="type">todo</span>)
 }
 
-// PUT /todos/{id} - update (Axum 0.8 uses {id} not :id)
-async fn update_todo(
-    State(store): State&lt;TodoStore&gt;,
-    Path(id): Path&lt;u32&gt;,
-    Json(update): Json&lt;Todo&gt;,
-) -> Json&lt;Todo&gt; {
-    let mut todos = store.lock().unwrap();
-    if let Some(todo) = todos.iter_mut().find(|t| t.id == id) {
-        todo.title = update.title;
-        todo.completed = update.completed;
-        return Json(todo.clone());
+<span class="comment">// PUT /todos/{id} - update (Axum 0.8 uses {id} not :id)</span>
+<span class="keyword">async fn</span> <span class="function">update_todo</span>(
+    <span class="type">State</span>(<span class="type">store</span>): <span class="type">State</span>&lt;<span class="type">TodoStore</span>&gt;,
+    <span class="type">Path</span>(<span class="type">id</span>): <span class="type">Path</span>&lt;<span class="type">u32</span>&gt;,
+    <span class="type">Json</span>(<span class="type">update</span>): <span class="type">Json</span>&lt;<span class="type">Todo</span>&gt;,
+) -> <span class="type">Json</span>&lt;<span class="type">Todo</span>&gt; {
+    <span class="keyword">let mut</span> <span class="type">todos</span> = <span class="type">store</span>.<span class="function">lock</span>().<span class="function">unwrap</span>();
+    <span class="keyword">if let</span> <span class="type">Some</span>(<span class="type">todo</span>) = <span class="type">todos</span>.<span class="function">iter_mut</span>().<span class="function">find</span>(|<span class="type">t</span>| <span class="type">t</span>.<span class="type">id</span> == <span class="type">id</span>) {
+        <span class="type">todo</span>.<span class="type">title</span> = <span class="type">update</span>.<span class="type">title</span>;
+        <span class="type">todo</span>.<span class="type">completed</span> = <span class="type">update</span>.<span class="type">completed</span>;
+        <span class="keyword">return</span> <span class="type">Json</span>(<span class="type">todo</span>.<span class="function">clone</span>());
     }
-    Json(Todo { id: 0, title: String::new(), completed: false })
+    <span class="type">Json</span>(<span class="type">Todo</span> { <span class="type">id</span>: <span class="number">0</span>, <span class="type">title</span>: <span class="type">String</span>::<span class="function">new</span>(), <span class="type">completed</span>: <span class="keyword">false</span> })
 }
 
-// DELETE /todos/{id} - delete
-async fn delete_todo(State(store): State&lt;TodoStore&gt;, Path(id): Path&lt;u32&gt;) {
-    let mut todos = store.lock().unwrap();
-    todos.retain(|t| t.id != id);
+<span class="comment">// DELETE /todos/{id} - delete</span>
+<span class="keyword">async fn</span> <span class="function">delete_todo</span>(<span class="type">State</span>(<span class="type">store</span>): <span class="type">State</span>&lt;<span class="type">TodoStore</span>&gt;, <span class="type">Path</span>(<span class="type">id</span>): <span class="type">Path</span>&lt;<span class="type">u32</span>&gt;) {
+    <span class="keyword">let mut</span> <span class="type">todos</span> = <span class="type">store</span>.<span class="function">lock</span>().<span class="function">unwrap</span>();
+    <span class="type">todos</span>.<span class="function">retain</span>(|<span class="type">t</span>| <span class="type">t</span>.<span class="type">id</span> != <span class="type">id</span>);
 }
 
-#[tokio::main]
-async fn main() {
-    let store = Arc::new(Mutex::new(Vec::new()));
-    let app = Router::new()
-        .route("/todos", get(list_todos).post(create_todo))
-        .route("/todos/{id}", put(update_todo).delete(delete_todo))
-        .with_state(store);
+<span class="comment">// ==================== MAIN ====================</span>
 
-    let addr = "0.0.0.0:3000";
-    println!("🚀 Server running on http://{}", addr);
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+<span class="attribute">#[tokio::main]</span>
+<span class="keyword">async fn</span> <span class="function">main</span>() {
+    <span class="keyword">let</span> <span class="type">store</span> = <span class="type">Arc</span>::<span class="function">new</span>(<span class="type">Mutex</span>::<span class="function">new</span>(<span class="type">Vec</span>::<span class="function">new</span>());
+    <span class="keyword">let</span> <span class="type">app</span> = <span class="type">Router</span>::<span class="function">new</span>()
+        .<span class="function">route</span>(<span class="string">"/todos"</span>, <span class="function">get</span>(<span class="function">list_todos</span>).<span class="function">post</span>(<span class="function">create_todo</span>))
+        .<span class="function">route</span>(<span class="string">"/todos/{id}"</span>, <span class="function">put</span>(<span class="function">update_todo</span>).<span class="function">delete</span>(<span class="function">delete_todo</span>))
+        .<span class="function">with_state</span>(<span class="type">store</span>);
+
+    <span class="keyword">let</span> <span class="type">addr</span> = <span class="string">"0.0.0.0:3000"</span>;
+    <span class="macro">println!</span>(<span class="string">"🚀 Server running on http://{}"</span>, <span class="type">addr</span>);
+    <span class="keyword">let</span> <span class="type">listener</span> = <span class="type">tokio</span>::<span class="type">net</span>::<span class="type">TcpListener</span>::<span class="function">bind</span>(<span class="type">addr</span>).<span class="function">await</span>.<span class="function">unwrap</span>();
+    <span class="type">axum</span>::<span class="function">serve</span>(<span class="type">listener</span>, <span class="type">app</span>).<span class="function">await</span>.<span class="function">unwrap</span>();
 }</code></pre>
 </div>
 
@@ -169,21 +182,26 @@ async fn main() {
 
 <h2>🎯 Test API</h2>
 
-<pre><code># 1. Create todo
-curl -X POST http://localhost:3000/todos \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Belajar Rust"}'
+<pre><code><span class="comment"># Terminal 1: jalankan server</span>
+<span class="function">cargo</span> <span class="keyword">run</span>
 
-# 2. List todos
-curl http://localhost:3000/todos
+<span class="comment"># Terminal 2: test endpoints</span>
 
-# 3. Update todo
-curl -X PUT http://localhost:3000/todos/1 \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Belajar Axum","completed":true}'
+<span class="comment"># 1. Create todo</span>
+<span class="function">curl</span> -X <span class="type">POST</span> http://localhost:3000/todos \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"title":"Belajar Rust"}'</span>
 
-# 4. Delete todo
-curl -X DELETE http://localhost:3000/todos/1</code></pre>
+<span class="comment"># 2. List todos</span>
+<span class="function">curl</span> http://localhost:3000/todos
+
+<span class="comment"># 3. Update todo</span>
+<span class="function">curl</span> -X <span class="type">PUT</span> http://localhost:3000/todos/1 \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"title":"Belajar Axum","completed":true}'</span>
+
+<span class="comment"># 4. Delete todo</span>
+<span class="function">curl</span> -X <span class="type">DELETE</span> http://localhost:3000/todos/1</code></pre>
 
 <div class="key-point">
   <strong>Path parameter di Axum 0.8</strong> menggunakan format <code>{id}</code> (bukan <code>:id</code>).<br>
