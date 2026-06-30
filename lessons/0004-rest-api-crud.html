@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0004 — REST API CRUD Todo</title>
+<style>
+  :root {
+    --bg:#0d1117; --surface:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#f78166; --accent2:#79c0ff; --green:#3fb950; --yellow:#d29922; --red:#f85149; --purple:#bc8cff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:2rem; max-width:860px; margin:0 auto; }
+  h1 { font-size:2.2rem; margin-bottom:.5rem; color:var(--accent); }
+  h2 { font-size:1.5rem; margin:2.5rem 0 1rem; color:var(--accent2); border-bottom:1px solid var(--border); padding-bottom:.4rem; }
+  h3 { font-size:1.15rem; margin:1.5rem 0 .6rem; color:var(--text); }
+  p { margin:.8rem 0; }
+  a { color:var(--accent2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code { font-family:'JetBrains Mono','Fira Code',monospace; background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:.15em .4em; font-size:.9em; color:#dea584; }
+  pre { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.2rem; overflow-x:auto; margin:1rem 0; font-size:.875rem; line-height:1.6; }
+  pre code { background:none; border:none; padding:0; color:var(--text); }
+  .analogy { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--yellow); border-radius:8px; padding:1rem 1.3rem; margin:1.2rem 0; }
+  .analogy::before { content:"💡 Analogi"; display:block; font-weight:700; color:var(--yellow); margin-bottom:.5rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; }
+  .step { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--green); border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+  .step-num { display:inline-block; background:var(--accent); color:var(--bg); width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-weight:700; margin-right:.5rem; font-size:.8rem; }
+  .step-title { font-weight:700; }
+  .nav { display:flex; justify-content:space-between; margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border); }
+  .nav a { background:var(--surface); border:1px solid var(--border); padding:.6rem 1.2rem; border-radius:6px; font-weight:600; font-size:.9rem; color:var(--accent2); text-decoration:none; }
+  .nav a:hover { border-color:var(--accent2); text-decoration:none; }
+  .nav a.disabled { opacity:.4; cursor:not-allowed; }
+  .key-point { background:rgba(247,129,102,0.08); border:1px solid rgba(247,129,102,0.3); border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+  .key-point::before { content:"🔑 Key Point"; display:block; font-weight:700; color:var(--accent); margin-bottom:.3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; }
+  .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:.75rem; font-weight:600; margin-right:6px; }
+  .tag-struct { background:rgba(88,166,255,0.15); color:var(--accent2); }
+  .tag-enum { background:rgba(188,140,255,0.15); color:var(--purple); }
+  .tag-http { background:rgba(63,185,80,0.15); color:var(--green); }
+  .keyword { color: var(--purple); }
+  .type { color: var(--accent2); }
+  .string { color: var(--green); }
+  .number { color: var(--yellow); }
+  .comment { color: var(--muted); font-style: italic; }
+  .function { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<h1>📝 Lesson 0004 — REST API CRUD Todo</h1>
+<p style="color:var(--muted)">Melengkapi API dengan PUT (update) & DELETE endpoint. Sampai hari ini kamu sudah punya full CRUD API!</p>
+
+<div class="key-point">
+  <strong>CRUD = Create, Read, Update, Delete</strong><br>
+  Lesson 3: kamu punya POST (create) & GET (read)<br>
+  Lesson 4: kita tambah PUT (update) & DELETE (delete)
+</div>
+
+<hr style="border:none; border-top:1px solid var(--border); margin:2rem 0;">
+
+<h2>🔧 Yang Baru di Lesson Ini</h2>
+
+<ul style="margin-left:1.5rem;">
+  <li><strong>Path parameter</strong>: <code>{id}</code> di URL (Axum 0.8+ format)</li>
+  <li><strong>PUT request</strong>: update todo</li>
+  <li><strong>DELETE request</strong>: hapus todo</li>
+</ul>
+
+<hr style="border:none; border-top:1px solid var(--border); margin:2rem 0;">
+
+<h2>📂 Project: lesson-0004-rest-api-crud</h2>
+
+<div class="step">
+  <span class="step-num">1</span>
+  <span class="step-title">Buat project baru</span>
+  <pre><code>cd ~/Code/personal/MY-LEARNING-CURVE/rust-axum-learning
+cargo new lesson-0004-rest-api-crud
+cd lesson-0004-rest-api-crud</code></pre>
+</div>
+
+<div class="step">
+  <span class="step-num">2</span>
+  <span class="step-title">Update Cargo.toml</span>
+  <pre><code>[package]
+name = "lesson-0004-rest-api-crud"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"</code></pre>
+</div>
+
+<div class="step">
+  <span class="step-num">3</span>
+  <span class="step-title">Kode lengkap di src/main.rs</span>
+  <pre><code>use axum::{
+    routing::{get, post, put, delete},
+    Router,
+    extract::{Path, State},
+    Json,
+};
+use serde::{Serialize, Deserialize};
+use std::sync::{Arc, Mutex};
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Todo {
+    id: u32,
+    title: String,
+    completed: bool,
+}
+
+type TodoStore = Arc&lt;Mutex&lt;Vec&lt;Todo&gt;&gt;&gt;;
+
+fn generate_id(todos: &Vec&lt;Todo&gt;) -> u32 {
+    todos.iter().map(|t| t.id).max().unwrap_or(0) + 1
+}
+
+// GET /todos - list all
+async fn list_todos(State(store): State&lt;TodoStore&gt;) -> Json&lt;Vec&lt;Todo&gt;&gt; {
+    Json(store.lock().unwrap().clone())
+}
+
+// POST /todos - create
+async fn create_todo(State(store): State&lt;TodoStore&gt;, Json(mut todo): Json&lt;Todo&gt;) -> Json&lt;Todo&gt; {
+    let mut todos = store.lock().unwrap();
+    todo.id = generate_id(&todos);
+    todo.completed = false;
+    todos.push(todo.clone());
+    Json(todo)
+}
+
+// PUT /todos/{id} - update (Axum 0.8 uses {id} not :id)
+async fn update_todo(
+    State(store): State&lt;TodoStore&gt;,
+    Path(id): Path&lt;u32&gt;,
+    Json(update): Json&lt;Todo&gt;,
+) -> Json&lt;Todo&gt; {
+    let mut todos = store.lock().unwrap();
+    if let Some(todo) = todos.iter_mut().find(|t| t.id == id) {
+        todo.title = update.title;
+        todo.completed = update.completed;
+        return Json(todo.clone());
+    }
+    Json(Todo { id: 0, title: String::new(), completed: false })
+}
+
+// DELETE /todos/{id} - delete
+async fn delete_todo(State(store): State&lt;TodoStore&gt;, Path(id): Path&lt;u32&gt;) {
+    let mut todos = store.lock().unwrap();
+    todos.retain(|t| t.id != id);
+}
+
+#[tokio::main]
+async fn main() {
+    let store = Arc::new(Mutex::new(Vec::new()));
+    let app = Router::new()
+        .route("/todos", get(list_todos).post(create_todo))
+        .route("/todos/{id}", put(update_todo).delete(delete_todo))
+        .with_state(store);
+
+    let addr = "0.0.0.0:3000";
+    println!("🚀 Server running on http://{}", addr);
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+}</code></pre>
+</div>
+
+<hr style="border:none; border-top:1px solid var(--border); margin:2rem 0;">
+
+<h2>🎯 Test API</h2>
+
+<pre><code># 1. Create todo
+curl -X POST http://localhost:3000/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Belajar Rust"}'
+
+# 2. List todos
+curl http://localhost:3000/todos
+
+# 3. Update todo
+curl -X PUT http://localhost:3000/todos/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Belajar Axum","completed":true}'
+
+# 4. Delete todo
+curl -X DELETE http://localhost:3000/todos/1</code></pre>
+
+<div class="key-point">
+  <strong>Path parameter di Axum 0.8</strong> menggunakan format <code>{id}</code> (bukan <code>:id</code>).<br>
+  <strong>Arc&lt;Mutex&lt;...&gt;&gt;</strong> diperlukan karena state harus <code>Clone + Send + Sync</code> untuk Axum router.
+</div>
+
+<hr style="border:none; border-top:1px solid var(--border); margin:2rem 0;">
+
+<h2>🔗 Navigasi</h2>
+
+<div class="nav">
+  <a href="0003-json-with-serde.html">← Lesson 3: JSON with Serde</a>
+  <a href="#" class="disabled" aria-disabled="true">Lesson 5: Error Handling →</a>
+</div>
+
+<p style="margin-top:2rem; color:var(--muted); font-size:.9rem">
+  💬 <strong>Punya pertanyaan?</strong> Tanya langsung ke agent — saya siap bantu!
+</p>
+
+</body>
+</html>
