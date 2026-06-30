@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0002 — Hello World dengan Axum</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #f78166;
+    --accent2: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .tag-axum { background: rgba(247,129,102,0.15); color: var(--accent); }
+  .tag-async { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .tag-setup { background: rgba(63,185,80,0.15); color: var(--green); }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 48px 0 16px;
+    color: var(--accent2);
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 32px 0 12px;
+    color: var(--text);
+  }
+
+  p { margin-bottom: 16px; }
+
+  .analogy {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--yellow);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 0.95rem;
+  }
+
+  .analogy::before {
+    content: "💡 Analogi";
+    display: block;
+    font-weight: 700;
+    color: var(--yellow);
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: var(--border);
+    padding: 8px 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .file-label {
+    color: var(--yellow);
+  }
+
+  pre {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    padding: 20px 24px;
+    overflow-x: auto;
+    tab-size: 4;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.875em;
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .keyword { color: var(--purple); }
+  .type { color: var(--accent2); }
+  .string { color: var(--green); }
+  .number { color: var(--yellow); }
+  .comment { color: var(--muted); font-style: italic; }
+  .function { color: var(--accent); }
+  .macro { color: var(--red); }
+  .attribute { color: var(--yellow); }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+
+  .step::before {
+    content: "🛠️ Step-by-Step";
+    display: block;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .step ol { padding-left: 20px; }
+  .step li { margin-bottom: 8px; }
+
+  .key-point {
+    background: rgba(247,129,102,0.08);
+    border: 1px solid rgba(247,129,102,0.3);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 0.9rem;
+  }
+
+  .key-point::before {
+    content: "🔑 Key Point";
+    display: block;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .warning {
+    background: rgba(210,153,34,0.08);
+    border: 1px solid rgba(210,153,34,0.3);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 0.9rem;
+  }
+
+  .warning::before {
+    content: "⚠️ Penting";
+    display: block;
+    font-weight: 700;
+    color: var(--yellow);
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav a {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    color: var(--accent2);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .nav a:hover { border-color: var(--accent2); text-decoration: none; }
+
+  .diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 24px 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+
+  .diagram .arrow { color: var(--accent); }
+  .diagram .box {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    margin: 2px;
+  }
+  .diagram .client { border-color: var(--accent2); color: var(--accent2); }
+  .diagram .server { border-color: var(--green); color: var(--green); }
+  .diagram .db { border-color: var(--purple); color: var(--purple); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Lesson 0002 — Hello World dengan Axum</h1>
+<p class="subtitle">
+  <span class="tag tag-axum">axum</span>
+  <span class="tag tag-async">async</span>
+  <span class="tag tag-setup">setup</span>
+  &nbsp;·&nbsp; ~30 menit &nbsp;·&nbsp; Rust Web Server Track
+</p>
+
+<p>Halo Alfie! 👋 Di lesson ini, kita akan langsung membuat project Axum pertama kamu. Ini adalah langkah pertama menuju web server idamanmu.</p>
+
+<p>Pelajaran ini akan mengajarkan kamu:</p>
+<ul>
+  <li>Cara setup project Rust dengan Axum dan dependencies</li>
+  <li>Cara membuat async handler function</li>
+  <li>Cara mendefinisikan routing dasar</li>
+  <li>Cara menjalankan server dan test dengan <code>curl</code></li>
+</ul>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>📐 Arsitektur Axum Singkat</h2>
+
+<p>Sebelum kita coding, mari kita pahami dulu gambaran besarnya:</p>
+
+<div class="diagram">
+  <span class="box client">Browser / curl / Postman</span>
+  <span class="arrow"> ──HTTP Request──▶ </span>
+  <span class="box server">Axum Server<br><small>Router → Handler → Response</small></span>
+  <span class="arrow"> ──Query──▶ </span>
+  <span class="box db">Database<br><small>(nanti)</small></span>
+</div>
+
+<p>Axum bekerja seperti ini:</p>
+<ol>
+  <li><strong>Router</strong> menerima HTTP request dan cocokkan URL + method ke handler</li>
+  <li><strong>Handler</strong> adalah async function yang memproses request dan mengembalikan response</li>
+  <li><strong>Tokio</span></strong> adalah async runtime yang menjalankan semuanya secara non-blocking</li>
+</ol>
+
+<div class="analogy">
+  Bayangkan Axum seperti <strong>resepsionis restoran</strong>. Kamu (client) datang, pesanan (request) diterima resepsionis (router), lalu diteruskan ke dapur (handler), dan akhirnya makanan (response) dikembalikan ke meja kamu. Tokio adalah <strong>manajemen dapur</strong> yang memastikan semua pesanan diproses efficiently tanpa menunggu.
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🛠️ Step 1: Buat Project Baru</h2>
+
+<p>Buka terminal dan jalankan:</p>
+
+<div class="code-block">
+  <div class="code-header"><span>Terminal</span></div>
+  <pre>cd ~/Code/personal/TEACH
+cargo new axum-hello-world
+cd axum-hello-world</pre>
+</div>
+
+<p>Ini akan membuat struktur project:</p>
+
+<div class="code-block">
+  <div class="code-header"><span>Struktur Project</span></div>
+  <pre>axum-hello-world/
+├── Cargo.toml      ← manifest / dependencies (seperti package.json)
+└── src/
+    └── main.rs     ← entry point aplikasi</pre>
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🛠️ Step 2: Tambahkan Dependencies</h2>
+
+<p>Buka <code>Cargo.toml</code> dan ganti isinya:</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="file-label">axum-hello-world/Cargo.toml</span>
+  </div>
+  <pre>[package]
+name = <span class="string">"axum-hello-world"</span>
+version = <span class="string">"0.1.0"</span>
+edition = <span class="string">"2024"</span>
+
+[dependencies]
+<span class="comment"># Axum — web framework</span>
+axum = <span class="string">"0.8"</span>
+<span class="comment"># Tokio — async runtime (full features untuk kemudahan)</span>
+tokio = { version = <span class="string">"1"</span>, features = [<span class="string">"full"</span>] }
+<span class="comment"># Tower HTTP — middleware (akan kita pakai nanti)</span>
+tower-http = { version = <span class="string">"0.6"</span>, features = [<span class="string">"trace"</span>] }
+<span class="comment"># Tracing — logging</span>
+tracing = <span class="string">"0.1"</span>
+tracing-subscriber = { version = <span class="string">"0.3"</span>, features = [<span class="string">"env-filter"</span>] }</pre>
+</div>
+
+<div class="key-point">
+  <strong>Cargo.toml</strong> di Rust itu seperti <code>package.json</code> di Node.js atau <code>pyproject.toml</code> di Python. Di sinilah kamu mendefinisikan dependencies. <code>[dependencies]</section> adalah section utama.
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🛠️ Step 3: Tulis Kode Server</h2>
+
+<p>Buka <code>src/main.rs</code> dan tulis:</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="file-label">axum-hello-world/src/main.rs</span>
+  </div>
+  <pre><span class="keyword">use</span> axum::{routing::get, Router};
+<span class="keyword">use</span> std::net::SocketAddr;
+
+<span class="comment">// Handler function — ini yang akan dipanggil saat ada request GET /</span>
+<span class="comment">// Setiap handler Axum adalah async function</span>
+<span class="keyword">async fn</span> <span class="function">hello_world</span>() -> <span class="keyword">static</span> <span class="type">str</span> {
+    <span class="string">"Hello, Axum! 🦀"</span>
+}
+
+<span class="attribute">#[tokio::main]</span>  <span class="comment">// Macro yang mengjalankan Tokio runtime</span>
+<span class="keyword">async fn</span> <span class="function">main</span>() {
+    <span class="comment">// Setup logging biar kita bisa lihat request di terminal</span>
+    tracing_subscriber::fmt()
+        .<span class="function">with_max_level</span>(tracing::Level::DEBUG)
+        .<span class="function">init</span>();
+
+    <span class="comment">// Buat router dan definisikan route</span>
+    <span class="keyword">let</span> app = <span class="type">Router</span>::<span class="function">new</span>()
+        .<span class="function">route</span>(<span class="string">"/"</span>, <span class="function">get</span>(hello_world));
+
+    <span class="comment">// Dengarkan di port 3000</span>
+    <span class="keyword">let</span> addr = <span class="type">SocketAddr</span>::<span class="function">from</span>(([<span class="number">127</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>], <span class="number">3000</span>));
+    <span class="macro">tracing::info!</span>(<span class="string">"🚀 Server listening on {}"</span>, addr);
+
+    <span class="comment">// Jalankan server</span>
+    <span class="keyword">let</span> listener = tokio::net::<span class="type">TcpListener</span>::<span class="function">bind</span>(addr)
+        .<span class="function">await</span>
+        .<span class="function">unwrap</span>();
+    axum::<span class="function">serve</span>(listener, app)
+        .<span class="function">await</span>
+        .<span class="function">unwrap</span>();
+}</pre>
+</div>
+
+<h3>Mari kita bedah kodenya:</h3>
+
+<p><strong>1. Handler Function</strong></p>
+<div class="code-block">
+  <div class="code-header"><span>Penjelasan</span></div>
+  <pre><span class="comment">// hello_world adalah handler — async function</span>
+<span class="comment">// Return type "static str" artinya string literal</span>
+<span class="comment">// Axum otomatis ubah return value menjadi HTTP response</span>
+<span class="keyword">async fn</span> <span class="function">hello_world</span>() -> <span class="keyword">static</span> <span class="type">str</span> {
+    <span class="string">"Hello, Axum! 🦀"</span>
+}</pre>
+</div>
+
+<div class="key-point">
+  Di Axum, <strong>handler</strong> adalah async function. Return typenya bisa apa saja yang mengimplementasikan <code>IntoResponse</code> trait — termasuk <code>String</code>, <code>'static str</code>, <code>Json</code>, <code>StatusCode</code>, dll.
+</div>
+
+<p><strong>2. Router</strong></p>
+<div class="code-block">
+  <div class="code-header"><span>Penjelasan</span></div>
+  <pre><span class="comment">// Router adalah "peta" URL → handler</span>
+<span class="comment">// .route("/", get(hello_world)) artinya:</span>
+<span class="comment">//   "Kalau ada request GET ke jalankan hello_world"</span>
+<span class="keyword">let</span> app = <span class="type">Router</span>::<span class="function">new</span>()
+    .<span class="function">route</span>(<span class="string">"/"</span>, <span class="function">get</span>(hello_world));</pre>
+</div>
+
+<p><strong>3. <code>#[tokio::main]</code></strong></p>
+<div class="analogy">
+  <code>#[tokio::main]</code> itu seperti <strong>starter mobil</strong>. Rust code biasa itu "sync" (sequential seperti orang antri di kasir). Macro ini "menyalakan" Tokio runtime, dan tiba-tiba kamu bisa pakai <code>.await</code> untuk operasi async — seperti punya banyak kasir yang bisa melayani bersamaan.
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🛠️ Step 4: Jalankan!</h2>
+
+<p>Di terminal:</p>
+
+<div class="code-block">
+  <div class="code-header"><span>Terminal</span></div>
+  <pre>cargo run</pre>
+</div>
+
+<p>Pertama kali akan <strong>lama</strong> karena Cargo harus compile dependencies. Sabar ya — ini normal di Rust. Setelah selesai kamu akan lihat:</p>
+
+<div class="code-block">
+  <div class="code-header"><span>Expected Output</span></div>
+  <pre>   <span class="green">Compiling</span> axum-hello-world v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.23s
+     Running `target/debug/axum-hello-world`
+<span class="number">2026-01-15T10:30:00.000000Z  INFO axum_hello_world: 🚀 Server listening on 127.0.0.1:3000</span></pre>
+</div>
+
+<p><strong>Server sudah jalan!</strong> 🎉 Sekarang test dengan membuka terminal baru:</p>
+
+<div class="code-block">
+  <div class="code-header"><span>Terminal Baru</span></div>
+  <pre>curl http://localhost:3000/</pre>
+</div>
+
+<p>Output:</p>
+<div class="code-block">
+  <div class="code-header"><span>Hasil</span></div>
+  <pre>Hello, Axum! 🦀</pre>
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🛠️ Step 5: Tambah Route Lagi</h2>
+
+<p>Sekarang mari kita tambah route biar lebih seru. Update <code>src/main.rs</code>:</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span class="file-label">axum-hello-world/src/main.rs (updated)</span>
+  </div>
+  <pre><span class="keyword">use</span> axum::{routing::get, Router};
+<span class="keyword">use</span> std::net::SocketAddr;
+
+<span class="keyword">async fn</span> <span class="function">hello_world</span>() -> <span class="keyword">static</span> <span class="type">str</span> {
+    <span class="string">"Hello, Axum! 🦀"</span>
+}
+
+<span class="comment">// Handler baru — dengan path parameter</span>
+<span class="keyword">async fn</span> <span class="function">greet</span>(axum::extract::Path(name): axum::extract::<span class="type">Path</span>&lt;<span class="type">String</span>&gt;) -> <span class="type">String</span> {
+    <span class="macro">format!</span>(<span class="string">"Halo, {}! Selamat belajar Axum! 🚀"</span>, name)
+}
+
+<span class="comment">// Handler untuk POST /health</span>
+<span class="keyword">async fn</span> <span class="function">health_check</span>() -> <span class="keyword">static</span> <span class="type">str</span> {
+    <span class="string">"OK"</span>
+}
+
+<span class="attribute">#[tokio::main]</span>
+<span class="keyword">async fn</span> <span class="function">main</span>() {
+    tracing_subscriber::fmt()
+        .<span class="function">with_max_level</span>(tracing::Level::DEBUG)
+        .<span class="function">init</span>();
+
+    <span class="keyword">let</span> app = <span class="type">Router</span>::<span class="function">new</span>()
+        .<span class="function">route</span>(<span class="string">"/"</span>, <span class="function">get</span>(hello_world))
+        .<span class="function">route</span>(<span class="string">"/greet/:name"</span>, <span class="function">get</span>(greet))     <span class="comment">// :name = path parameter</span>
+        .<span class="function">route</span>(<span class="string">"/health"</span>, <span class="function">get</span>(health_check));
+
+    <span class="keyword">let</span> addr = <span class="type">SocketAddr</span>::<span class="function">from</span>(([<span class="number">127</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>], <span class="number">3000</span>));
+    <span class="macro">tracing::info!</span>(<span class="string">"🚀 Server listening on {}"</span>, addr);
+
+    <span class="keyword">let</span> listener = tokio::net::<span class="type">TcpListener</span>::<span class="function">bind</span>(addr)
+        .<span class="function">await</span>
+        .<span class="function">unwrap</span>();
+    axum::<span class="function">serve</span>(listener, app).<span class="function">await</span>.<span class="function">unwrap</span>();
+}</pre>
+</div>
+
+<p>Jalankan ulang dan test:</p>
+
+<div class="code-block">
+  <div class="code-header"><span>Terminal</span></div>
+  <pre><span class="comment"># Terminal 1: jalankan server</span>
+cargo run
+
+<span class="comment"># Terminal 2: test routes</span>
+curl http://localhost:3000/
+curl http://localhost:3000/greet/Alfie
+curl http://localhost:3000/health</pre>
+</div>
+
+<p>Output:</p>
+<div class="code-block">
+  <div class="code-header"><span>Hasil</span></div>
+  <pre>Hello, Axum! 🦀
+Halo, Alfie! Selamat belajar Axum! 🚀
+OK</pre>
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>❓ Quiz: Cek Pemahaman</h2>
+
+<div class="quiz" id="quiz1">
+  <p><strong>1. Apa fungsi <code>#[tokio::main]</code> di Axum?</strong></p>
+  <label><input type="radio" name="q1" value="a"> Menjalankan test suite</label>
+  <label><input type="radio" name="q1" value="b"> Menyalakan Tokio async runtime supaya bisa pakai <code>.await</code></label>
+  <label><input type="radio" name="q1" value="c"> Compile kode menjadi binary</label>
+  <label><input type="radio" name="q1" value="d"> Mendefinisikan entry point database</label>
+  <div class="quiz-result" id="result1"></div>
+</div>
+
+<div class="quiz" id="quiz2">
+  <p><strong>2. Apa yang terjadi kalau kamu akses <code>GET /greet/Budi</code>?</strong></p>
+  <label><input type="radio" name="q2" value="a"> Error 404 — route tidak ditemukan</label>
+  <label><input type="radio" name="q2" value="b"> Menampilkan "Hello, Axum! 🦀"</label>
+  <label><input type="radio" name="q2" value="c"> Menampilkan "Halo, Budi! Selamat belajar Axum! 🚀"</label>
+  <label><input type="radio" name="q2" value="d"> Error 500 — server crash</label>
+  <div class="quiz-result" id="result2"></div>
+</div>
+
+<div class="quiz" id="quiz3">
+  <p><strong>3. Apa itu <code>axum::extract::Path</code>?</strong></p>
+  <label><input type="radio" name="q3" value="a"> Cara untuk menghapus file di path tertentu</label>
+  <label><input type="radio" name="q3" value="b"> Extractor yang mengambil data dari URL path parameter</label>
+  <label><input type="radio" name="q3" value="c"> Cara untuk redirect ke path lain</label>
+  <label><input type="radio" name="q3" value="d"> Middleware untuk logging</label>
+  <div class="quiz-result" id="result3"></div>
+</div>
+
+<button onclick="checkQuiz()" style="
+  background: var(--accent2);
+  color: var(--bg);
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+">Cek Jawaban ✓</button>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>📝 Ringkasan</h2>
+
+<ul>
+  <li><strong>Cargo.toml</strong> = manifest project + dependencies (seperti package.json)</li>
+  <li><strong>Handler</strong> = async function yang menerima request, return response</li>
+  <li><strong>Router</strong> = memetakan URL + HTTP method → handler</li>
+  <li><strong><code>#[tokio::main]</code></strong> = macro untuk menyalakan async runtime</li>
+  <li><strong>Path Parameter</strong> = <code>:name</code> di URL, di-extract dengan <code>axum::extract::Path</code></li>
+  <li><strong>Compile pertama lama</strong> = normal! Rust compile semua dependencies dari source</li>
+</ul>
+
+<div class="key-point">
+  <strong>Lesson selanjutnya:</strong> Kita akan belajar <strong>JSON Request & Response</strong> dengan Serde — ini adalah inti dari REST API. Kamu akan belajar cara menerima JSON body dari client dan mengembalikan JSON response.
+</div>
+
+<p style="margin-top: 32px; color: var(--muted); font-size: 0.9rem;">
+  💬 <strong>Punya pertanyaan?</strong> Tanyakan saja ke agent — saya siap bantu jelaskan ulang atau bantu debug code kamu!
+</p>
+
+<div class="nav">
+  <a href="0001-struct-and-enum.html">← Lesson 1: Struct & Enum</a>
+  <a href="0003-json-with-serde.html">Lesson 3: JSON with Serde →</a>
+</div>
+
+<script>
+function checkQuiz() {
+  const answers = { q1: 'b', q2: 'c', q3: 'b' };
+  const explanations = {
+    q1: { correct: '✅ Benar! #[tokio::main] adalah macro yang mengubah fn main() menjadi async dan menjalankan Tokio runtime di belakang layar.', wrong: '❌ Belum tepat. #[tokio::main] adalah macro untuk async runtime, bukan test atau compiler.' },
+    q2: { correct: '✅ Benar! :name di route akan match dengan "Budi", lalu Path extractor mengirimkannya ke handler greet().', wrong: '❌ Belum tepat. /greet/:name akan match dan "Budi" akan jadi value dari path parameter :name.' },
+    q3: { correct: '✅ Benar! Path adalah salah satu "extractor" di Axum — cara untuk extract data dari URL path ke handler function.', wrong: '❌ Belum tepat. Path extractor mengambil parameter dari URL path, bukan delete file atau redirect.' }
+  };
+
+  for (let q in answers) {
+    const selected = document.querySelector(`input[name="${q}"]:checked`);
+    const resultEl = document.getElementById('result' + q.charAt(1));
+    const labels = document.querySelectorAll(`#quiz${q.charAt(1)} label`);
+    labels.forEach(l => l.classList.remove('correct', 'wrong'));
+
+    if (!selected) {
+      resultEl.textContent = '⚠️ Pilih jawaban dulu!';
+      resultEl.className = 'quiz-result show wrong';
+      continue;
+    }
+
+    const isCorrect = selected.value === answers[q];
+    selected.parentElement.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    if (!isCorrect) {
+      document.querySelector(`input[name="${q}"][value="${answers[q]}"]`).parentElement.classList.add('correct');
+    }
+
+    resultEl.textContent = isCorrect ? explanations[q].correct : explanations[q].wrong;
+    resultEl.className = 'quiz-result show ' + (isCorrect ? 'correct' : 'wrong');
+  }
+}
+</script>
+
+</body>
+</html>

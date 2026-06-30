@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: JSON with Serde — Rust Axum</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #f78166;
+    --accent2: #79c0ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --code-bg: #0d1117;
+    --rust: #dea584;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 2.2rem; margin-bottom: 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; color: var(--accent2); border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 0.6rem; color: var(--text); }
+  p { margin: 0.8rem 0; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15em 0.4em;
+    font-size: 0.9em;
+    color: var(--rust);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+  }
+  .highlight { color: var(--accent); }
+  .comment { color: var(--text-muted); font-style: italic; }
+  .keyword { color: var(--accent2); }
+  .string { color: var(--green); }
+  .type { color: var(--yellow); }
+
+  .analogy {
+    background: var(--card);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.3rem;
+    margin: 1.2rem 0;
+  }
+  .analogy-title { font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
+
+  .quiz {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.3rem;
+    margin: 1.5rem 0;
+  }
+  .quiz-title { font-weight: 700; color: var(--accent2); margin-bottom: 0.8rem; }
+  .quiz label { display: block; padding: 0.4rem 0; cursor: pointer; }
+  .quiz input { margin-right: 0.5rem; }
+  .quiz button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 0.8rem;
+  }
+  .quiz button:hover { opacity: 0.9; }
+  .feedback { margin-top: 0.8rem; padding: 0.6rem; border-radius: 6px; display: none; }
+  .feedback.correct { background: rgba(63,185,80,0.15); border: 1px solid var(--green); color: var(--green); }
+  .feedback.wrong { background: rgba(247,129,102,0.15); border: 1px solid var(--accent); color: var(--accent); }
+
+  .step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.2rem 0;
+  }
+  .step-num {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--bg);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    font-size: 0.85rem;
+  }
+  .step-title { font-weight: 700; font-size: 1.05rem; }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav a {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .nav a:hover { border-color: var(--accent2); text-decoration: none; }
+  .nav a.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .goal-box {
+    background: linear-gradient(135deg, rgba(247,129,102,0.1), rgba(121,192,255,0.1));
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .goal-box-title { font-weight: 700; color: var(--accent); margin-bottom: 0.4rem; }
+
+  .glossary dt { font-weight: 700; color: var(--accent2); margin-top: 0.8rem; }
+  .glossary dd { margin-left: 1rem; color: var(--text-muted); }
+
+  .run-hint {
+    background: rgba(63,185,80,0.08);
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .run-hint code { color: var(--green); }
+</style>
+</head>
+<body>
+
+<h1>📦 Lesson 3: JSON with Serde</h1>
+<p style="color: var(--text-muted);">Belajar cara Rust mengirim & menerima JSON — skill inti untuk bikin REST API dengan Axum.</p>
+
+<div class="goal-box">
+  <div class="goal-box-title">🎯 Goal Lesson Ini</div>
+  <p>Setelah lesson ini, kamu bisa:</p>
+  <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+    <li>Paham apa itu <strong>Serde</strong> dan kenapa wajib di Rust web dev</li>
+    <li>Bisa <code>#[derive(Serialize, Deserialize)]</code> di struct sendiri</li>
+    <li>Bikin Axum handler yang <em>accept</em> dan <em>return</em> JSON</li>
+    <li>Menyambungkan <code>todo_api</code> kamu ke HTTP endpoint</li>
+  </ul>
+</div>
+
+<!-- ======================== SECTION 1 ======================== -->
+<h2>1. Apa itu Serde?</h2>
+
+<div class="analogy">
+  <div class="analogy-title">🌍 Analogi: Penerjemah Universal</div>
+  <p>Bayangkan kamu punya <strong>struct Rust</strong> (bahasa Inggris) dan kamu mau kirim ke JavaScript (bahasa Indonesia). Kamu butuh <strong>penerjemah</strong> yang bisa:</p>
+  <ul style="margin-left: 1.5rem; margin-top: 0.4rem;">
+    <li><strong>Serialize</strong>: Inggris → Indonesia (Rust struct → JSON string)</li>
+    <li><strong>Deserialize</strong>: Indonesia → Inggris (JSON string → Rust struct)</li>
+  </ul>
+  <p style="margin-top: 0.5rem;">Itulah <strong>Serde</strong> — <em>de facto</em> serialization framework di ekosistem Rust.</p>
+</div>
+
+<p><strong>Serde</strong> = <strong>Ser</strong>ialize / <strong>De</strong>serialize. Ini <em>trait-based</em> library yang dipakai hampir semua web framework di Rust (Axum, Actix, Rocket, dll).</p>
+
+<p>Dua crate utama:</p>
+<ul style="margin-left: 1.5rem;">
+  <li><code>serde</code> — core traits (<code>Serialize</code>, <code>Deserialize</code>)</li>
+  <li><code>serde_json</code> — implementasi format JSON (convert ke/dari JSON string)</li>
+</ul>
+
+<!-- ======================== SECTION 2 ======================== -->
+<h2>2. Tambah Dependencies</h2>
+
+<p>Buka <code>Cargo.toml</code> kamu, tambahkan:</p>
+
+<pre><code>[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"</code></pre>
+
+<div class="run-hint">
+  💡 <strong>Compile pertama selalu lama!</strong> Rust akan download & compile semua crate dari awal. Ini normal — kopi dulu, santai. ☕
+</div>
+
+<!-- ======================== SECTION 3 ======================== -->
+<h2>3. <code>#[derive(Serialize, Deserialize)]</code> — Sihirnya Serde</h2>
+
+<p>Cara pakai Serde itu <strong>sangat simpel</strong>: tambahkan attribute di atas struct kamu.</p>
+
+<pre><code><span class="keyword">use</span> serde::{Serialize, Deserialize};
+
+<span class="comment">// ↓ Ini "sihir" — Rust auto-generate kode serialization-nya</span>
+<span class="highlight">#[derive(Serialize, Deserialize)]</span>
+<span class="keyword">struct</span> <span class="type">Todo</span> {
+    id: <span class="type">u32</span>,
+    title: <span class="type">String</span>,
+    completed: <span class="type">bool</span>,
+}</code></pre>
+
+<p>Apa yang terjadi di balik layar?</p>
+<ul style="margin-left: 1.5rem;">
+  <li>Rust <strong>auto-generate</strong> implementasi trait <code>Serialize</code> untuk <code>Todo</code></li>
+  <li>Rust <strong>auto-generate</strong> implementasi trait <code>Deserialize</code> untuk <code>Todo</code></li>
+  <li>Sekarang <code>Todo</code> bisa di-convert ke JSON dan sebaliknya</li>
+</ul>
+
+<h3>Coba langsung di <code>main</code>:</h3>
+
+<pre><code><span class="keyword">fn</span> <span class="highlight">main</span>() {
+    <span class="keyword">let</span> todo = <span class="type">Todo</span> { id: <span class="number">1</span>, title: <span class="string">"Learn Serde"</span>.to_string(), completed: <span class="keyword">false</span> };
+
+    <span class="comment">// Serialize: Rust struct → JSON string</span>
+    <span class="keyword">let</span> json = serde_json::to_string(&todo).unwrap();
+    <span class="macro">println!</span>(<span class="string">"JSON: {}"</span>, json);
+    <span class="comment">// Output: JSON: {"id":1,"title":"Learn Serde","completed":false}</span>
+
+    <span class="comment">// Deserialize: JSON string → Rust struct</span>
+    <span class="keyword">let</span> parsed: <span class="type">Todo</span> = serde_json::from_str(&json).unwrap();
+    <span class="macro">println!</span>(<span class="string">"Parsed: {}"</span>, parsed.title);
+    <span class="comment">// Output: Parsed: Learn Serde</span>
+}</code></pre>
+
+<div class="analogy">
+  <div class="analogy-title">🔄 Dua fungsi kunci</div>
+  <ul style="margin-left: 1.5rem;">
+    <li><code>serde_json::to_string(&obj)</code> — <strong>Serialize</strong> → return <code>Result&lt;String, Error&gt;</code></li>
+    <li><code>serde_json::from_str::&lt;T&gt;(&str)</code> — <strong>Deserialize</strong> → return <code>Result&lt;T, Error&gt;</code></li>
+  </ul>
+  <p style="margin-top: 0.4rem;">Keduanya return <code>Result</code> karena bisa gagal — makanya pakai <code>.unwrap()</code> (untuk sekarang) atau proper error handling (Lesson 5).</p>
+</div>
+
+<!-- ======================== SECTION 4 ======================== -->
+<h2>4. Serde + Axum = ❤️</h2>
+
+<p>Axum punya <strong>extractor</strong> bernama <code>Json&lt;T&gt;</code> yang otomatis:</p>
+<ul style="margin-left: 1.5rem;">
+  <li><strong>Terima</strong> HTTP request body (JSON) → deserialize ke struct Rust</li>
+  <li><strong>Kirim</strong> struct Rust sebagai response → serialize ke JSON</li>
+</ul>
+
+<pre><code><span class="keyword">use</span> axum::{
+    routing::post,
+    Router,
+    extract::Json,
+};
+<span class="keyword">use</span> serde::{Serialize, Deserialize};
+
+<span class="highlight">#[derive(Serialize, Deserialize)]</span>
+<span class="keyword">struct</span> <span class="type">Todo</span> {
+    id: <span class="type">u32</span>,
+    title: <span class="type">String</span>,
+    completed: <span class="type">bool</span>,
+}
+
+<span class="comment">// Handler yang MENERIMA JSON dan MENGEMBALIKAN JSON</span>
+<span class="keyword">async fn</span> <span class="highlight">create_todo</span>(Json(todo): <span class="type">Json&lt;Todo&gt;</span>) -> <span class="type">Json&lt;Todo&gt;</span> {
+    <span class="macro">println!</span>(<span class="string">"Received: {}"</span>, todo.title);
+    <span class="comment">// Axum auto-serialize struct ini ke JSON response</span>
+    <span class="type">Json</span>(todo)
+}
+
+<span class="attribute">#[tokio::main]</span>
+<span class="keyword">async fn</span> <span class="highlight">main</span>() {
+    <span class="keyword">let</span> app = <span class="type">Router</span>::new()
+        .route(<span class="string">"/todos"</span>, post(create_todo));
+
+    <span class="keyword">let</span> listener = tokio::net::TcpListener::bind(<span class="string">"0.0.0.0:3000"</span>).<span class="keyword">await</span>.unwrap();
+    <span class="macro">println!</span>(<span class="string">"🚀 Server running on http://localhost:3000"</span>);
+    axum::serve(listener, app).<span class="keyword">await</span>.unwrap();
+}</code></pre>
+
+<div class="analogy">
+  <div class="analogy-title">📬 Analogi: Pos & Paket</div>
+  <ul style="margin-left: 1.5rem;">
+    <li><strong>Client kirim JSON</strong> = kirim paket via pos</li>
+    <li><strong>Axum <code>Json&lt;T&gt;</code> extractor</strong> = tukang pos yang <em>auto-unpack</em> paket ke struct Rust</li>
+    <li><strong>Handler return <code>Json&lt;T&gt;</code></strong> = kamu masukin struct ke kotak, Axum yang urus pengiriman balik sebagai JSON</li>
+  </ul>
+</div>
+
+<!-- ======================== SECTION 5 ======================== -->
+<h2>5. Hands-On: Sambung <code>todo_api</code> ke Axum</h2>
+
+<p>Sekarang kita modifikasi <code>todo_api</code> kamu supaya bisa diakses via HTTP. Ikuti step-by-step:</p>
+
+<div class="step">
+  <span class="step-num">1</span>
+  <span class="step-title">Update <code>Cargo.toml</code></span>
+  <p style="margin-top: 0.5rem;">Buka <code>todo-api/Cargo.toml</code>, ganti isinya:</p>
+  <pre><code>[package]
+name = "todo-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"</code></pre>
+</div>
+
+<div class="step">
+  <span class="step-num">2</span>
+  <span class="step-title">Update <code>src/main.rs</code></span>
+  <p style="margin-top: 0.5rem;">Ganti <code>struct Todo</code> dengan menambahkan <code>#[derive(Serialize, Deserialize)]</code>:</p>
+  <pre><code><span class="keyword">use</span> serde::{Serialize, Deserialize};
+
+<span class="highlight">#[derive(Serialize, Deserialize, Clone)]</span>
+<span class="keyword">struct</span> <span class="type">Todo</span> {
+    id: <span class="type">u32</span>,
+    title: <span class="type">String</span>,
+    completed: <span class="type">bool</span>,
+}</code></pre>
+</div>
+
+<div class="step">
+  <span class="step-num">3</span>
+  <span class="step-title">Buat handler untuk GET & POST</span>
+  <p style="margin-top: 0.5rem;">Tambah di bawah <code>process_action</code>:</p>
+  <pre><code><span class="keyword">use</span> axum::{
+    routing::{get, post},
+    Router,
+    extract::Json,
+};
+<span class="keyword">use</span> std::sync::Mutex;
+
+<span class="keyword">type</span> <span class="type">TodoStore</span> = <span class="type">Mutex&lt;Vec&lt;Todo&gt;&gt;</span>;
+
+<span class="comment">// GET /todos → return semua todo sebagai JSON</span>
+<span class="keyword">async fn</span> <span class="highlight">list_todos</span>(axum::extract::State(store): <span class="type">axum::extract::State&lt;TodoStore&gt;</span>) -> <span class="type">Json&lt;Vec&lt;Todo&gt;&gt;</span> {
+    <span class="keyword">let</span> todos = store.lock().unwrap();
+    <span class="type">Json</span>(todos.clone())
+}
+
+<span class="comment">// POST /todos → terima JSON body, tambah todo baru</span>
+<span class="keyword">async fn</span> <span class="highlight">create_todo</span>(
+    axum::extract::State(store): <span class="type">axum::extract::State&lt;TodoStore&gt;</span>,
+    Json(<span class="keyword">mut</span> todo): <span class="type">Json&lt;Todo&gt;</span>,
+) -> <span class="type">Json&lt;Todo&gt;</span> {
+    <span class="keyword">let</span> <span class="keyword">mut</span> todos = store.lock().unwrap();
+    todo.id = generate_id(&todos);
+    todo.completed = <span class="keyword">false</span>;
+    todos.push(todo.clone());
+    <span class="type">Json</span>(todo)
+}</code></pre>
+</div>
+
+<div class="step">
+  <span class="step-num">4</span>
+  <span class="step-title">Update <code>main()</code></span>
+  <p style="margin-top: 0.5rm;">Ganti <code>main()</code> kamu:</p>
+  <pre><code><span class="attribute">#[tokio::main]</span>
+<span class="keyword">async fn</span> <span class="highlight">main</span>() {
+    <span class="keyword">let</span> store = <span class="type">TodoStore</span>::new(<span class="type">Vec</span>::new());
+
+    <span class="keyword">let</span> app = <span class="type">Router</span>::new()
+        .route(<span class="string">"/todos"</span>, get(list_todos).post(create_todo))
+        .with_state(store);
+
+    <span class="keyword">let</span> listener = tokio::net::TcpListener::bind(<span class="string">"0.0.0.0:3000"</span>).<span class="keyword">await</span>.unwrap();
+    <span class="macro">println!</span>(<span class="string">"🚀 Todo API running on http://localhost:3000"</span>);
+    axum::serve(listener, app).<span class="keyword">await</span>.unwrap();
+}</code></pre>
+</div>
+
+<div class="step">
+  <span class="step-num">5</span>
+  <span class="step-title">Run & Test!</span>
+  <p style="margin-top: 0.5rem;">Jalankan server:</p>
+  <pre><code>cargo run</code></pre>
+  <p style="margin-top: 0.5rem;">Lalu test di terminal lain:</p>
+  <pre><code><span class="comment"># POST todo baru</span>
+curl -X POST http://localhost:3000/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Learn Serde"}'
+
+<span class="comment"># GET semua todo</span>
+curl http://localhost:3000/todos</code></pre>
+</div>
+
+<!-- ======================== SECTION 6 ======================== -->
+<h2>6. Konsep Kunci yang Muncul</h2>
+
+<dl class="glossary">
+  <dt><code>#[derive(Serialize, Deserialize)]</code></dt>
+  <dd>Macro yang auto-generate kode serialization/deserialization untuk struct. Field struct harus juga implement Serialize/Deserialize (semua tipe primitif sudah).</dd>
+
+  <dt><code>Json&lt;T&gt;</code> (Axum extractor)</dt>
+  <dd>Tipe "magic" dari Axum. Sebagai parameter handler: auto-deserialize request body ke T. Sebagai return type: auto-serialize T ke JSON response.</dd>
+
+  <dt><code>State&lt;T&gt;</code> (Axum extractor)</dt>
+  <dd>Cara share state (data) antar handler. Axum clone state saat startup, lalu inject ke setiap handler yang minta.</dd>
+
+  <dt><code>Mutex&lt;T&gt;</code></dt>
+  <dd>Mutual exclusion — memastikan hanya satu thread yang bisa akses data di satu waktu. Diperlukan karena Axum handler jalan secara concurrent.</dd>
+
+  <dt><code>#[tokio::main]</code></dt>
+  <dd>Macro yang ubah <code>fn main()</code> biasa jadi async function yang dijalankan oleh Tokio runtime. Ibaratnya "starter mobil" untuk async.</dd>
+</dl>
+
+<!-- ======================== QUIZ ======================== -->
+<h2>🧠 Quiz</h2>
+
+<div class="quiz">
+  <div class="quiz-title">Soal 1: Apa yang terjadi kalau client kirim JSON field yang tidak ada di struct?</div>
+  <label><input type="radio" name="q1" value="a"> A. Error saat compile</label>
+  <label><input type="radio" name="q1" value="b"> B. Error saat runtime (deserialize gagal)</label>
+  <label><input type="radio" name="q1" value="c"> C. Field diabaikan secara default</label>
+  <label><input type="radio" name="q1" value="d"> D. Program crash</label>
+  <button onclick="checkQuiz('q1','c')">Check</button>
+  <div id="fb-q1" class="feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-title">Soal 2: Kenapa <code>struct Todo</code> butuh <code>Clone</code> selain <code>Serialize, Deserialize</code>?</div>
+  <label><input type="radio" name="q2" value="a"> A. Karena Axum butuh clone untuk serialize</label>
+  <label><input type="radio" name="q2" value="b"> B. Karena kita mau return data tanpa "mengambil" dari Mutex</label>
+  <label><input type="radio" name="q2" value="c"> C. Wajib untuk semua struct di Rust</label>
+  <label><input type="radio" name="q2" value="d"> D. Supaya bisa di-print dengan println!</label>
+  <button onclick="checkQuiz('q2','b')">Check</button>
+  <div id="fb-q2" class="feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-title">Soal 3: Apa bedanya <code>serde_json::to_string</code> dan <code>serde_json::to_vec</code>?</div>
+  <label><input type="radio" name="q3" value="a"> A. Tidak ada bedanya</label>
+  <label><input type="radio" name="q3" value="b"> B. <code>to_string</code> return <code>String</code>, <code>to_vec</code> return <code>Vec&lt;u8&gt;</code></label>
+  <label><input type="radio" name="q3" value="c"> C. <code>to_string</code> untuk file, <code>to_vec</code> untuk network</label>
+  <label><input type="radio" name="q3" value="d"> D. <code>to_string</code> deprecated</label>
+  <button onclick="checkQuiz('q3','b')">Check</button>
+  <div id="fb-q3" class="feedback"></div>
+</div>
+
+<!-- ======================== RESOURCES ======================== -->
+<h2>📚 Resources</h2>
+<ul style="margin-left: 1.5rem;">
+  <li><a href="https://serde.rs/" target="_blank">Serde Official Docs</a> — dokumentasi lengkap</li>
+  <li><a href="https://serde.rs/derive.html" target="_blank">Serde Derive Macros</a> — semua attribute yang bisa dipakai</li>
+  <li><a href="https://docs.rs/serde_json/latest/serde_json/" target="_blank">serde_json API</a> — fungsi-fungsi JSON</li>
+  <li><a href="https://github.com/tokio-rs/axum" target="_blank">Axum GitHub</a> — examples & source code</li>
+  <li><a href="https://doc.rust-lang.org/book/ch10-01-syntax.html" target="_blank">Rust Book: Attributes</a> — memahami <code>#[derive]</code></li>
+</ul>
+
+<!-- ======================== NEXT ======================== -->
+<h2>➡️ Next: Lesson 4 — REST API CRUD</h2>
+<p>Di lesson berikutnya, kita akan tambah endpoint PUT (update) dan DELETE, plus belajar cara handle error yang proper di Axum.</p>
+
+<div class="nav">
+  <a href="0002-hello-world-axum.html">← Lesson 2: Hello World Axum</a>
+  <a href="#" class="disabled" aria-disabled="true">Lesson 4: REST API CRUD →</a>
+</div>
+
+<p style="margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+  💬 <strong>Punya pertanyaan?</strong> Tanya langsung ke agent — aku di sini buat bantu apapun yang belum jelas!
+</p>
+
+<script>
+function checkQuiz(name, correct) {
+  const selected = document.querySelector(`input[name="${name}}:checked`);
+  const fb = document.getElementById(`fb-${name}`);
+  if (!selected) {
+    fb.style.display = 'block';
+    fb.className = 'feedback wrong';
+    fb.textContent = '⚠️ Pilih jawaban dulu!';
+    return;
+  }
+  fb.style.display = 'block';
+  if (selected.value === correct) {
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ Benar! Kerja bagus!';
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = '❌ Belum tepat. Coba lagi atau tanya ke agent!';
+  }
+}
+</script>
+
+</body>
+</html>

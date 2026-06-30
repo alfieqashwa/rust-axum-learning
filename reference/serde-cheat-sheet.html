@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Serde Cheat Sheet — Rust</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#f78166; --accent2:#79c0ff; --green:#3fb950; --yellow:#d29922; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding:2rem; max-width:900px; margin:0 auto; }
+  h1 { color:var(--accent); margin-bottom:0.3rem; }
+  h2 { color:var(--accent2); margin:1.8rem 0 0.8rem; border-bottom:1px solid var(--border); padding-bottom:0.3rem; }
+  h3 { color:var(--yellow); margin:1.2rem 0 0.4rem; }
+  code { font-family:'JetBrains Mono','Fira Code',monospace; background:#0d1117; border:1px solid var(--border); border-radius:3px; padding:0.1em 0.35em; font-size:0.88em; color:#dea584; }
+  pre { background:#0d1117; border:1px solid var(--border); border-radius:6px; padding:1rem; overflow-x:auto; margin:0.8rem 0; font-size:0.85rem; }
+  pre code { background:none; border:none; padding:0; color:var(--text); }
+  table { width:100%; border-collapse:collapse; margin:1rem 0; }
+  th, td { border:1px solid var(--border); padding:0.5rem 0.8rem; text-align:left; }
+  th { background:var(--card); color:var(--accent2); }
+  .tag { display:inline-block; background:var(--card); border:1px solid var(--border); border-radius:4px; padding:0.15em 0.5em; font-size:0.8em; margin:0.2em; color:var(--accent); }
+  a { color:var(--accent2); }
+  .print-hint { color:var(--muted); font-size:0.85rem; margin-top:2rem; }
+</style>
+</head>
+<body>
+
+<h1>📦 Serde Cheat Sheet</h1>
+<p style="color:var(--muted)">Quick reference untuk serialization/deserialization di Rust</p>
+
+<h2>Dependencies</h2>
+<pre><code>[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"</code></pre>
+
+<h2>Basic Derive</h2>
+<pre><code>#[derive(Serialize, Deserialize)]
+struct Todo {
+    id: u32,
+    title: String,
+    completed: bool,
+}</code></pre>
+
+<h2>Core Functions</h2>
+<table>
+  <tr><th>Function</th><th>Input → Output</th><th>Use Case</th></tr>
+  <tr><td><code>serde_json::to_string(&T)</code></td><td><code>&T → Result&lt;String&gt;</code></td><td>Struct → JSON string (pretty print: <code>to_string_pretty</code>)</td></tr>
+  <tr><td><code>serde_json::to_vec(&T)</code></td><td><code>&T → Result&lt;Vec&lt;u8&gt;&gt;</code></td><td>Struct → bytes (untuk write ke file/network)</td></tr>
+  <tr><td><code>serde_json::from_str::&lt;T&gt;(&str)</code></td><td><code>&str → Result&lt;T&gt;</code></td><td>JSON string → Struct</td></tr>
+  <tr><td><code>serde_json::from_slice::&lt;T&gt;(&[u8])</code></td><td><code>&[u8] → Result&lt;T&gt;</code></td><td>Bytes → Struct</td></tr>
+  <tr><td><code>serde_json::to_writer(&mut W, &T)</code></td><td>Write to <code>io::Write</code></td><td>Stream JSON langsung ke file/socket</td></tr>
+</table>
+
+<h2>Axum Integration</h2>
+<pre><code>use axum::extract::Json;
+
+// Accept JSON request body
+async fn handler(Json(body): Json<MyStruct>) -> Json<MyStruct> {
+    Json(body)  // Return as JSON response
+}</code></pre>
+
+<h2>Field Attributes</h2>
+<table>
+  <tr><th>Attribute</th><th>Effect</th></tr>
+  <tr><td><code>#[serde(rename = "newName")]</code></td><td>Rename field di JSON</td></tr>
+  <tr><td><code>#[serde(default)]</code></td><td>Gunakan <code>Default::default()</code> jika field tidak ada di JSON</td></tr>
+  <tr><td><code>#[serde(skip)]</code></td><td>Skip field (tidak di-serialize)</td></tr>
+  <tr><td><code>#[serde(skip_serializing_if = "Option::is_none")]</code></td><td>Skip kalau None</td></tr>
+  <tr><td><code>#[serde(rename_all = "camelCase")]</code></td><td>Auto-rename semua field (snake_case → camelCase)</td></tr>
+  <tr><td><code>#[serde(deny_unknown_fields)]</code></td><td>Error kalau ada field tidak dikenal</td></tr>
+  <tr><td><code>#[serde(flatten)]</code></td><td>Flatten nested struct ke parent</td></tr>
+</table>
+
+<h2>Contoh Rename</h2>
+<pre><code>#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]  // ← berlaku untuk semua field
+struct User {
+    user_name: String,    // JSON: "userName"
+    email_address: String, // JSON: "emailAddress"
+    
+    #[serde(rename = "type")]  // ← override per-field
+    kind: String,         // JSON: "type"
+}</code></pre>
+
+<h2>Enum Serialization</h2>
+<pre><code>#[derive(Serialize, Deserialize)]
+#[serde(tag = "type")]  // ← "internally tagged" representation
+enum Shape {
+    Circle { radius: f64 },
+    Rectangle { width: f64, height: f64 },
+}
+
+// JSON: {"type":"Circle","radius":5.0}
+// JSON: {"type":"Rectangle","width":3.0,"height":4.0}</code></pre>
+
+<h2>Enum Tagging Strategies</h2>
+<table>
+  <tr><th>Strategy</th><th>Attribute</th><th>JSON Output</th></tr>
+  <tr><td>Externally tagged (default)</td><td>—</td><td><code>{"Circle":{"radius":5.0}}</code></td></tr>
+  <tr><td>Internally tagged</td><td><code>#[serde(tag = "type")]</code></td><td><code>{"type":"Circle","radius":5.0}</code></td></tr>
+  <tr><td>Adjacently tagged</td><td><code>#[serde(tag = "t", content = "c")]</code></td><td><code>{"t":"Circle","c":{"radius":5.0}}</code></td></tr>
+  <tr><td>Untagged</td><td><code>#[serde(untagged)]</code></td><td><code>{"radius":5.0}</code></td></tr>
+</table>
+
+<h2>Common Patterns</h2>
+
+<h3>Option&lt;T&gt; fields</h3>
+<pre><code>#[derive(Serialize, Deserialize)]
+struct Config {
+    name: String,
+    description: Option<String>,  // null di JSON kalau None
+}
+
+// Dengan skip_serializing_if:
+#[derive(Serialize, Deserialize)]
+struct Config {
+    name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    description: Option<String>,  // field hilang dari JSON kalau None
+}</code></pre>
+
+<h3>Newtype wrapper</h3>
+<pre><code>// Kalau mau serialize struct yang bukan punya kita:
+struct Todo(todo_api::Todo);  // ← tapi harus manual impl Serialize</code></pre>
+
+<h2>Error Handling</h2>
+<pre><code>// Jangan selalu unwrap — handle error dengan baik:
+match serde_json::to_string(&todo) {
+    Ok(json) => println!("{}", json),
+    Err(e) => eprintln!("Serialization error: {}", e),
+}
+
+// Atau pakai ? di function yang return Result:
+fn to_json(todo: &Todo) -> Result<String, serde_json::Error> {
+    serde_json::to_string(todo)
+}</code></pre>
+
+<h2>Related Lessons</h2>
+<ul>
+  <li><a href="../lessons/0003-json-with-serde.html">Lesson 3: JSON with Serde</a></li>
+  <li><a href="../lessons/0004-rest-api-crud.html">Lesson 4: REST API CRUD</a></li>
+  <li><a href="../lessons/0005-error-handling.html">Lesson 5: Error Handling</a></li>
+</ul>
+
+<p class="print-hint">🖨️ Tip: Print this page (Ctrl+P) untuk versi cetak yang rapi.</p>
+
+</body>
+</html>

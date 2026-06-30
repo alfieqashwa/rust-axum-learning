@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0001 — Struct & Enum di Rust</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #f78166;
+    --accent2: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 48px 0 16px;
+    color: var(--accent2);
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 32px 0 12px;
+    color: var(--text);
+  }
+
+  p { margin-bottom: 16px; }
+
+  .analogy {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--yellow);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 0.95rem;
+  }
+
+  .analogy::before {
+    content: "💡 Analogi";
+    display: block;
+    font-weight: 700;
+    color: var(--yellow);
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    background: var(--border);
+    padding: 8px 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .code-header .run-hint {
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  pre {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    padding: 20px 24px;
+    overflow-x: auto;
+    tab-size: 4;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.875em;
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .keyword { color: var(--purple); }
+  .type { color: var(--accent2); }
+  .string { color: var(--green); }
+  .number { color: var(--yellow); }
+  .comment { color: var(--muted); font-style: italic; }
+  .function { color: var(--accent); }
+  .macro { color: var(--red); }
+
+  .task {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+
+  .task::before {
+    content: "🛠️ Latihan";
+    display: block;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .task ol { padding-left: 20px; }
+  .task li { margin-bottom: 8px; }
+
+  .quiz {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent2);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+
+  .quiz::before {
+    content: "❓ Quiz";
+    display: block;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .quiz label {
+    display: block;
+    padding: 10px 14px;
+    margin: 6px 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quiz label:hover { border-color: var(--accent2); background: rgba(88,166,255,0.05); }
+
+  .quiz input[type="radio"] { margin-right: 10px; }
+
+  .quiz .correct {
+    border-color: var(--green) !important;
+    background: rgba(63,185,80,0.1) !important;
+  }
+
+  .quiz .wrong {
+    border-color: var(--red) !important;
+    background: rgba(248,81,73,0.1) !important;
+  }
+
+  .quiz-result {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    display: none;
+  }
+
+  .quiz-result.show { display: block; }
+  .quiz-result.correct { background: rgba(63,185,80,0.15); color: var(--green); }
+  .quiz-result.wrong { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  .key-point {
+    background: rgba(247,129,102,0.08);
+    border: 1px solid rgba(247,129,102,0.3);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 0.9rem;
+  }
+
+  .key-point::before {
+    content: "🔑 Key Point";
+    display: block;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav a {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    color: var(--accent2);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .nav a:hover { border-color: var(--accent2); text-decoration: none; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .tag-struct { background: rgba(88,166,255,0.15); color: var(--accent2); }
+  .tag-enum { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .tag-basics { background: rgba(63,185,80,0.15); color: var(--green); }
+
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .comparison > div {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .comparison h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  .comparison pre {
+    padding: 12px;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 600px) {
+    .comparison { grid-template-columns: 1fr; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Lesson 0001 — Struct & Enum</h1>
+<p class="subtitle">
+  <span class="tag tag-struct">struct</span>
+  <span class="tag tag-enum">enum</span>
+  <span class="tag tag-basics">dasar</span>
+  &nbsp;·&nbsp; ~30 menit &nbsp;·&nbsp; Rust Web Server Track
+</p>
+
+<p>Halo Alfie! 👋 Di lesson ini, kita akan belajar dua tipe data paling penting di Rust yang akan menjadi <strong>bangunan dasar</strong> dari web server kita nanti: <strong>struct</strong> dan <strong>enum</strong>.</p>
+
+<p>Kalau kamu sudah paham <code>let</code>, <code>fn</code>, <code>if/else</code>, dan <code>loop</code>, maka ini adalah langkah alami berikutnya. Struct dan enum adalah cara Rust mengorganisasi data — dan di web server, <em>segalanya</em> adalah data: request, response, user, dll.</p>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>📦 Struct: Wadah Data Terstruktur</h2>
+
+<p>Struct adalah cara kamu mengelompokkan beberapa nilai terkait menjadi satu tipe. Bayangkan seperti <strong>formulir</strong> — setiap field punya nama dan tipe.</p>
+
+<div class="analogy">
+  Bayangkan struct seperti <strong>formulir pendaftaran</strong>. Formulir punya field-field: nama (teks), umur (angka), email (teks). Struct di Rust sama — kamu mendefinisikan "field" apa saja yang dimiliki, beserta tipenya.
+</div>
+
+<h3>Membuat Struct</h3>
+
+<div class="code-block">
+  <div class="code-header">
+    <span>Contoh Struct</span>
+    <span class="run-hint">→ Simpan sebagai main.rs, jalankan: cargo run</span>
+  </div>
+  <pre><span class="comment">// Mendefinisikan struct bernama 'User'</span>
+<span class="keyword">struct</span> <span class="type">User</span> {
+    name: <span class="type">String</span>,      <span class="comment">// nama user</span>
+    age: <span class="type">u32</span>,           <span class="comment">// umur (angka positif)</span>
+    email: <span class="type">String</span>,     <span class="comment">// alamat email</span>
+    is_active: <span class="type">bool</span>,    <span class="comment">// status aktif?</span>
+}
+
+<span class="keyword">fn</span> <span class="function">main</span>() {
+    <span class="comment">// Membuat instance (contoh) dari struct User</span>
+    <span class="keyword">let</span> user1 = <span class="type">User</span> {
+        name: <span class="type">String</span>::<span class="function">from</span>(<span class="string">"Alfie"</span>),
+        age: <span class="number">28</span>,
+        email: <span class="type">String</span>::<span class="function">from</span>(<span class="string">"alfie@email.com"</span>),
+        is_active: <span class="keyword">true</span>,
+    };
+
+    <span class="comment">// Mengakses field dengan dot notation</span>
+    <span class="macro">println!</span>(<span class="string">"Nama: {}"</span>, user1.name);
+    <span class="macro">println!</span>(<span class="string">"Umur: {}"</span>, user1.age);
+    <span class="macro">println!</span>(<span class="string">"Email: {}"</span>, user1.email);
+    <span class="macro">println!</span>(<span class="string">"Aktif: {}"</span>, user1.is_active);
+}</pre>
+</div>
+
+<div class="key-point">
+  <strong>Field</strong> di struct punya nama dan tipe yang eksplisit. Rust <strong>tidak akan compile</strong> kalau tipe tidak cocok. Ini adalah salah satu kekuatan Rust — error ditangkap di compile time, bukan runtime.
+</div>
+
+<h3>Struct di Web Server Nanti</h3>
+
+<p>Di web server, struct akan kita pakai untuk merepresentasikan:</p>
+<ul>
+  <li><strong>HTTP Request</strong> — method, path, headers, body</li>
+  <li><strong>HTTP Response</strong> — status code, headers, body</li>
+  <li><strong>User</strong> — id, name, email</li>
+  <li><strong>Database Model</strong> — field-field tabel</li>
+</ul>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🔀 Enum: Satu dari Beberapa Pilihan</h2>
+
+<p>Enum (enumeration) adalah tipe yang merepresentasikan <strong>satu kemungkinan dari beberapa pilihan</strong>. Ini sangat powerful di Rust karena setiap "pilihan" bisa membawa data sendiri.</p>
+
+<div class="analogy">
+  Bayangkan <strong>menu restoran</strong>. Kamu bisa pilih: Nasi Goreng (dengan level pedas), Mie Ayam (dengan/tanpa telur), atau Soto (dengan ukuran: kecil/besar). Setiap pilihan punya "data tambahan" yang berbeda. Enum di Rust bekerja seperti itu.
+</div>
+
+<h3>Enum Sederhana</h3>
+
+<div class="code-block">
+  <div class="code-header">
+    <span>Contoh Enum Dasar</span>
+  </div>
+  <pre><span class="comment">// Enum untuk HTTP methods — ini akan kita pakai di web server!</span>
+<span class="keyword">enum</span> <span class="type">HttpMethod</span> {
+    <span class="type">GET</span>,
+    <span class="type">POST</span>,
+    <span class="type">PUT</span>,
+    <span class="type">DELETE</span>,
+}
+
+<span class="keyword">fn</span> <span class="function">main</span>() {
+    <span class="keyword">let</span> method = <span class="type">HttpMethod</span>::<span class="type">GET</span>;
+
+    <span class="comment">// Kita pakai match untuk mengecek variant mana yang dipilih</span>
+    <span class="keyword">match</span> method {
+        <span class="type">HttpMethod</span>::<span class="type">GET</span>    => <span class="macro">println!</span>(<span class="string">"Mengambil data..."</span>),
+        <span class="type">HttpMethod</span>::<span class="type">POST</span>   => <span class="macro">println!</span>(<span class="string">"Mengirim data..."</span>),
+        <span class="type">HttpMethod</span>::<span class="type">PUT</span>    => <span class="macro">println!</span>(<span class="string">"Mengupdate data..."</span>),
+        <span class="type">HttpMethod</span>::<span class="type">DELETE</span> => <span class="macro">println!</span>(<span class="string">"Menghapus data..."</span>),
+    }
+}</pre>
+</div>
+
+<h3>Enum yang Membawa Data (Powerful!)</h3>
+
+<p>Ini dia yang bikin enum Rust beda dari bahasa lain. Setiap variant bisa membawa <strong>data dengan tipe berbeda</strong>:</p>
+
+<div class="code-block">
+  <div class="code-header">
+    <span>Enum dengan Data</span>
+  </div>
+  <pre><span class="comment">// Enum untuk HTTP Status Response</span>
+<span class="keyword">enum</span> <span class="type">HttpResponse</span> {
+    <span class="function">Ok</span>(<span class="type">String</span>),                    <span class="comment">// 200 — sukses, bawa body teks</span>
+    <span class="function">NotFound</span>,                        <span class="comment">// 404 — tidak ditemukan</span>
+    <span class="function">BadRequest</span>(<span class="type">String</span>),              <span class="comment">// 400 — request salah, bawa pesan error</span>
+    <span class="function">InternalServerError</span>(<span class="type">String</span>),    <span class="comment">// 500 — error server</span>
+}
+
+<span class="keyword">fn</span> <span class="function">handle_response</span>(response: <span class="type">HttpResponse</span>) {
+    <span class="keyword">match</span> response {
+        <span class="type">HttpResponse</span>::<span class="function">Ok</span>(body) => {
+            <span class="macro">println!</span>(<span class="string">"✅ 200 OK: {}"</span>, body);
+        }
+        <span class="type">HttpResponse</span>::<span class="function">NotFound</span> => {
+            <span class="macro">println!</span>(<span class="string">"❌ 404 Not Found"</span>);
+        }
+        <span class="type">HttpResponse</span>::<span class="function">BadRequest</span>(msg) => {
+            <span class="macro">println!</span>(<span class="string">"⚠️ 400 Bad Request: {}"</span>, msg);
+        }
+        <span class="type">HttpResponse</span>::<span class="function">InternalServerError</span>(err) => {
+            <span class="macro">println!</span>(<span class="string">"💥 500 Internal Server Error: {}"</span>, err);
+        }
+    }
+}
+
+<span class="keyword">fn</span> <span class="function">main</span>() {
+    <span class="function">handle_response</span>(<span class="type">HttpResponse</span>::<span class="function">Ok</span>(<span class="type">String</span>::<span class="function">from</span>(<span class="string">"Halo dunia!"</span>)));
+    <span class="function">handle_response</span>(<span class="type">HttpResponse</span>::<span class="function">NotFound</span>);
+    <span class="function">handle_response</span>(<span class="type">HttpResponse</span>::<span class="function">BadRequest</span>(<span class="type">String</span>::<span class="function">from</span>(<span class="string">"Field 'name' wajib diisi"</span>)));
+}</pre>
+</div>
+
+<div class="key-point">
+  <strong>match</strong> adalah sahabat enum. Rust <strong>memaksa</strong> kamu handle semua variant enum di match expression. Kalau lupa satu, code tidak akan compile. Ini mencegah bug "lupa handle case" yang sering terjadi di bahasa lain!
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🆚 Struct vs Enum: Kapan Pakai Apa?</h2>
+
+<div class="comparison">
+  <div>
+    <h4 style="color: var(--accent2);">📦 Struct</h4>
+    <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Gunakan ketika kamu punya <strong>sekumpulan field</strong> yang selalu ada bersamaan.</p>
+    <pre><span class="keyword">struct</span> <span class="type">User</span> {
+    name: <span class="type">String</span>,
+    age: <span class="type">u32</span>,
+    email: <span class="type">String</span>,
+}
+<span class="comment">// Semua field ada di setiap User</span></pre>
+  </div>
+  <div>
+    <h4 style="color: var(--purple);">🔀 Enum</h4>
+    <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Gunakan ketika nilai bisa jadi <strong>satu dari beberapa bentuk</strong>.</p>
+    <pre><span class="keyword">enum</span> <span class="type">HttpResponse</span> {
+    <span class="function">Ok</span>(<span class="type">String</span>),
+    <span class="function">NotFound</span>,
+    <span class="function">BadRequest</span>(<span class="type">String</span>),
+}
+<span class="comment">// Hanya SATU variant yang aktif</span></pre>
+  </div>
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>🛠️ Latihan: Buat Model API</h2>
+
+<div class="task">
+  <p>Buat project Rust baru dan implementasikan model data untuk sebuah <strong>Todo API</strong>. Ini akan jadi fondasi web server kita nanti!</p>
+  <ol>
+    <li>Buka terminal, jalankan: <code>cargo new todo-api</code></li>
+    <li>Di <code>src/main.rs</code>, buat struct <code>Todo</code> dengan field: <code>id</code> (u32), <code>title</code> (String), <code>completed</code> (bool)</li>
+    <li>Buat enum <code>TodoAction</code> dengan variant: <code>Create(String)</code>, <code>Complete(u32)</code>, <code>Delete(u32)</code>, <code>List</code></li>
+    <li>Buat fungsi <code>process_action(action: TodoAction, todos: &amp;mut Vec&lt;Todo&gt;)</code> yang memakai <code>match</code> untuk handle setiap variant</li>
+    <li>Di <code>main()</code>, buat beberapa action dan process semuanya</li>
+    <li>Jalankan dengan <code>cargo run</code> dan pastikan outputnya benar!</li>
+  </ol>
+</div>
+
+<p><strong>Contoh output yang diharapkan:</strong></p>
+<div class="code-block">
+  <div class="code-header"><span>Expected Output</span></div>
+  <pre>📝 Created: "Belajar Rust"
+📝 Created: "Build web server"
+✅ Completed todo #1
+📋 All todos:
+  #1 - Belajar Rust [✅]
+  #3 - Build web server [❌]
+🗑️ Deleted todo #1
+📋 All todos:
+  #3 - Build web server [❌]</pre>
+</div>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>❓ Quiz: Cek Pemahaman</h2>
+
+<div class="quiz" id="quiz1">
+  <p><strong>1. Apa yang terjadi kalau kamu menghapus satu arm dari <code>match</code> enum di Rust?</strong></p>
+  <label><input type="radio" name="q1" value="a"> Program crash saat runtime</label>
+  <label><input type="radio" name="q1" value="b"> Compiler error — Rust memaksa semua variant di-handle</label>
+  <label><input type="radio" name="q1" value="c"> Variant yang diabaikan akan return <code>null</code></label>
+  <label><input type="radio" name="q1" value="d"> Tidak apa-apa, Rust akan pilih variant pertama otomatis</label>
+  <div class="quiz-result" id="result1"></div>
+</div>
+
+<div class="quiz" id="quiz2">
+  <p><strong>2. Mana yang paling tepat untuk merepresentasikan HTTP Response yang bisa sukses (dengan body) atau error (dengan pesan)?</strong></p>
+  <label><input type="radio" name="q2" value="a"> Struct dengan semua field nullable</label>
+  <label><input type="radio" name="q2" value="b"> Enum dengan variant berbeda untuk setiap kemungkinan</label>
+  <label><input type="radio" name="q2" value="c"> Dua struct terpisah untuk sukses dan error</label>
+  <label><input type="radio" name="q2" value="d"> String saja, parse manual</label>
+  <div class="quiz-result" id="result2"></div>
+</div>
+
+<div class="quiz" id="quiz3">
+  <p><strong>3. Apa tipe data dari <code>user.name</code> di struct <code>User { name: String, age: u32 }</code>?</strong></p>
+  <label><input type="radio" name="q3" value="a"> <code>&amp;str</code></label>
+  <label><input type="radio" name="q3" value="b"> <code>String</code></label>
+  <label><input type="radio" name="q3" value="c"> <code>char</code></label>
+  <label><input type="radio" name="q3" value="d"> <code>str</code></label>
+  <div class="quiz-result" id="result3"></div>
+</div>
+
+<button onclick="checkQuiz()" style="
+  background: var(--accent2);
+  color: var(--bg);
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+">Cek Jawaban ✓</button>
+
+<hr style="border: none; border-top: 1px solid var(--border); margin: 32px 0;">
+
+<h2>📝 Ringkasan</h2>
+
+<ul>
+  <li><strong>Struct</strong> = mengelompokkan field-field terkait → seperti formulir</li>
+  <li><strong>Enum</strong> = satu dari beberapa pilihan, masing-masing bisa bawa data → seperti menu restoran</li>
+  <li><strong>match</strong> = cara handle enum, dan Rust <em>memaksa</em> kamu handle semua variant</li>
+  <li>Di web server: struct untuk <strong>model data</strong> (User, Request, Todo), enum untuk <strong>status/aksi</strong> (HttpMethod, HttpResponse, Action)</li>
+</ul>
+
+<div class="key-point">
+  <strong>Lesson selanjutnya:</strong> Setelah kamu paham struct & enum, kita akan belajar <strong>Ownership & Borrowing</strong> — konsep unik Rust yang bikin Rust aman tanpa garbage collector. Ini penting sebelum kita mulai pakai framework web.
+</div>
+
+<p style="margin-top: 32px; color: var(--muted); font-size: 0.9rem;">
+  💬 <strong>Punya pertanyaan?</strong> Tanyakan saja ke agent — saya siap bantu jelaskan ulang atau bantu debug code kamu!
+</p>
+
+<div class="nav">
+  <a href="../reference/serde-cheat-sheet.html">📦 Reference</a>
+  <a href="0002-hello-world-axum.html">Lesson 2: Hello World Axum →</a>
+</div>
+
+<script>
+function checkQuiz() {
+  const answers = { q1: 'b', q2: 'b', q3: 'b' };
+  const explanations = {
+    q1: { correct: '✅ Benar! Rust compiler akan menolak code yang tidak handle semua variant enum. Ini fitur keamanan yang sangat powerful.', wrong: '❌ Belum tepat. Rust tidak mengizinkan match yang tidak exhaustive — compiler akan kasih error.' },
+    q2: { correct: '✅ Benar! Enum dengan variant Ok(String) dan BadRequest(String) adalah idiomatic Rust untuk representasi sukses/error.', wrong: '❌ Belum tepat. Enum adalah cara paling idiomatic di Rust untuk representasi "ini ATAU itu" dengan data berbeda.' },
+    q3: { correct: '✅ Benar! Field name dideklarasikan sebagai String, jadi tipenya String (owned, heap-allocated).', wrong: '❌ Belum tepat. Di struct dideklarasikan name: String, bukan &str.' }
+  };
+
+  for (let q in answers) {
+    const selected = document.querySelector(`input[name="${q}"]:checked`);
+    const resultEl = document.getElementById('result' + q.charAt(1));
+    const labels = document.querySelectorAll(`#quiz${q.charAt(1)} label`);
+
+    labels.forEach(l => l.classList.remove('correct', 'wrong'));
+
+    if (!selected) {
+      resultEl.textContent = '⚠️ Pilih jawaban dulu!';
+      resultEl.className = 'quiz-result show wrong';
+      continue;
+    }
+
+    const isCorrect = selected.value === answers[q];
+    const selectedLabel = selected.parentElement;
+    selectedLabel.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    if (!isCorrect) {
+      // Highlight correct answer
+      const correctInput = document.querySelector(`input[name="${q}"][value="${answers[q]}"]`);
+      correctInput.parentElement.classList.add('correct');
+    }
+
+    resultEl.textContent = isCorrect ? explanations[q].correct : explanations[q].wrong;
+    resultEl.className = 'quiz-result show ' + (isCorrect ? 'correct' : 'wrong');
+  }
+}
+</script>
+
+</body>
+</html>
